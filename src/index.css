@@ -792,8 +792,8 @@ button.vintage-brass-plaque:focus-visible {
 .player-header-actions {
   grid-area: actions;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
-  gap: 0.5rem;
+  grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+  gap: 0.45rem;
   width: 100%;
   padding-top: 0.55rem;
   border-top: 1px solid rgba(139, 107, 61, 0.22);

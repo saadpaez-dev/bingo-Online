@@ -10,7 +10,8 @@ import ChatBox from '../components/Chat/ChatBox';
 import LiveCommentsOverlay from '../components/Chat/LiveCommentsOverlay';
 import BingoRaceModal from '../components/BingoRaceModal';
 import BingoRaceHostWidget from '../components/BingoRaceHostWidget';
-import { Trophy, RefreshCw, Image as ImageIcon, Lock, CheckCircle, Clock, ShieldCheck, CreditCard, Eye, EyeOff, Flame, ChevronLeft, ChevronRight, Home, MessageCircle } from 'lucide-react';
+import MasterBoardModal from '../components/MasterBoardModal';
+import { Trophy, RefreshCw, Image as ImageIcon, Lock, CheckCircle, Clock, ShieldCheck, CreditCard, Eye, EyeOff, Flame, ChevronLeft, ChevronRight, Home, MessageCircle, LayoutGrid } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import { useSettings } from '../context/SettingsContext';
 import VintageRoulette from '../components/VintageRoulette';
@@ -76,6 +77,7 @@ const PlayerPanel = () => {
   const gameStateRef = useRef(null);
   const [allPlayers, setAllPlayers] = useState([]);
   const [showRaceModal, setShowRaceModal] = useState(false);
+  const [showMasterBoardModal, setShowMasterBoardModal] = useState(false);
   const [showRouletteProjection, setShowRouletteProjection] = useState(false);
   const hideProjectionTimerRef = useRef(null);
   const [selectedObservedPlayerId, setSelectedObservedPlayerId] = useState(null);
@@ -1428,6 +1430,36 @@ const PlayerPanel = () => {
               </span>
             </button>
           )}
+
+          {/* Botón opcional para consultar el Tablero Maestro */}
+          <button
+            type="button"
+            onClick={() => {
+              playSound('pop');
+              setShowMasterBoardModal(true);
+            }}
+            className="vintage-brass-plaque animate-pop"
+            style={{
+              cursor: 'pointer',
+              padding: '0.45rem 0.65rem',
+              fontSize: '0.82rem',
+              display: 'inline-flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: '0.4rem',
+              backgroundColor: '#FAF4E5',
+              color: '#3A1015',
+              width: '100%',
+              margin: 0,
+              boxSizing: 'border-box'
+            }}
+            title="Consultar el Tablero Maestro con todas las balotas extraídas"
+          >
+            <LayoutGrid size={15} color="#8C222C" />
+            <span style={{ whiteSpace: 'nowrap' }}>
+              Tablero Maestro
+            </span>
+          </button>
         </div>
 
       </div>
@@ -2322,6 +2354,14 @@ const PlayerPanel = () => {
         mode={gameState.mode}
         currentUserId={userId}
         winningPattern={gameState.winningPattern || 'full'}
+      />
+
+      {/* Modal Desplegable Opcional del Tablero Maestro para Participantes */}
+      <MasterBoardModal
+        isOpen={showMasterBoardModal}
+        onClose={() => setShowMasterBoardModal(false)}
+        calledNumbers={called}
+        mode={gameState.mode}
       />
 
       {/* MODAL DE BINGO INVÁLIDO CON TEMÁTICA VINTAGE CLÁSICA */}
