@@ -214,12 +214,14 @@ export const validateBingo90 = (flatGrid, calledNumbers, patternId = 'full') => 
 };
 
 // Calcular progreso exacto del cartón hacia el Bingo (porcentaje y bolas faltantes)
-// Si se provee markedNumbers, solo cuenta las balotas cantadas que el jugador ha marcado con su ficha
+// Cuenta todas las balotas cantadas que coinciden con el cartón y las fichas marcadas
 export const calculateCardProgress = (card, mode, calledNumbers = [], patternId = 'full', markedNumbers = null) => {
   if (!card) return { matched: 0, total: mode === 75 ? 24 : 15, missing: mode === 75 ? 24 : 15, percentage: 0 };
   
   const calledSet = new Set((calledNumbers || []).map(n => Number(n)).filter(n => !isNaN(n)));
-  const markedSet = markedNumbers ? new Set(markedNumbers.map(n => Number(n)).filter(n => !isNaN(n))) : null;
+  const markedSet = (markedNumbers && Array.isArray(markedNumbers) && markedNumbers.length > 0)
+    ? new Set(markedNumbers.map(n => Number(n)).filter(n => !isNaN(n)))
+    : null;
 
   if (mode === 75) {
     const required = getPatternRequiredNumbers(card, patternId);
@@ -229,14 +231,8 @@ export const calculateCardProgress = (card, mode, calledNumbers = [], patternId 
     required.forEach(val => {
       const num = Number(val);
       if (isNaN(num)) return;
-      if (markedSet) {
-        if (calledSet.has(num) && markedSet.has(num)) {
-          matched++;
-        }
-      } else {
-        if (calledSet.has(num)) {
-          matched++;
-        }
+      if (calledSet.has(num) || (markedSet && markedSet.has(num))) {
+        matched++;
       }
     });
 
@@ -252,10 +248,7 @@ export const calculateCardProgress = (card, mode, calledNumbers = [], patternId 
         const m = line.filter(val => {
           const n = Number(val);
           if (isNaN(n)) return false;
-          if (markedSet) {
-            return calledSet.has(n) && markedSet.has(n);
-          }
-          return calledSet.has(n);
+          return calledSet.has(n) || (markedSet && markedSet.has(n));
         }).length;
         if (m > maxMatched) maxMatched = m;
       }
@@ -269,10 +262,7 @@ export const calculateCardProgress = (card, mode, calledNumbers = [], patternId 
         lineMatches[row] = line.filter(val => {
           const n = Number(val);
           if (isNaN(n)) return false;
-          if (markedSet) {
-            return calledSet.has(n) && markedSet.has(n);
-          }
-          return calledSet.has(n);
+          return calledSet.has(n) || (markedSet && markedSet.has(n));
         }).length;
       }
       lineMatches.sort((a, b) => b - a);
@@ -287,11 +277,7 @@ export const calculateCardProgress = (card, mode, calledNumbers = [], patternId 
       card.forEach(val => {
         const num = Number(val);
         if (isNaN(num)) return;
-        if (markedSet) {
-          if (calledSet.has(num) && markedSet.has(num)) matched++;
-        } else {
-          if (calledSet.has(num)) matched++;
-        }
+        if (calledSet.has(num) || (markedSet && markedSet.has(num))) matched++;
       });
     }
     const percentage = Math.round((matched / total) * 100);
