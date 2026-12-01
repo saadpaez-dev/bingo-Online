@@ -11,6 +11,7 @@ import LiveCommentsOverlay from '../components/Chat/LiveCommentsOverlay';
 import BingoRaceModal from '../components/BingoRaceModal';
 import BingoRaceHostWidget from '../components/BingoRaceHostWidget';
 import MasterBoardModal from '../components/MasterBoardModal';
+import ModalPortal from '../components/ModalPortal';
 import { Trophy, RefreshCw, Image as ImageIcon, Lock, CheckCircle, Clock, ShieldCheck, CreditCard, Eye, EyeOff, Flame, ChevronLeft, ChevronRight, Home, MessageCircle, LayoutGrid } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import { useSettings } from '../context/SettingsContext';
@@ -1239,7 +1240,7 @@ const PlayerPanel = () => {
         backgroundImage: `radial-gradient(ellipse at center, rgba(30, 12, 6, 0.4) 0%, rgba(10, 4, 2, 0.82) 100%), url(${bgTable})`
       }}
     >
-      <div className="app-container animate-pop" style={{ position: 'relative', maxWidth: '1440px', width: '100%' }}>
+      <div className="app-container" style={{ position: 'relative', maxWidth: '1440px', width: '100%' }}>
       
       {/* Comentarios y Reacciones en vivo estilo Streamer */}
       <LiveCommentsOverlay gameId={gameId} />
@@ -1247,42 +1248,28 @@ const PlayerPanel = () => {
       {/* HEADER DEL JUGADOR CON MARCADOR DE TORNEO Y ACCIONES ORGANIZADAS */}
       <div className="player-header-card animate-pop">
         
-        {/* ÁREA DE PERFIL: INICIO, AVATAR, NOMBRE, SALA Y ESTADO DE RONDA */}
+        {/* ÁREA DE PERFIL: INICIO, AVATAR, NOMBRE Y SALA */}
         <div className="player-header-profile">
           <button
             onClick={handleLeaveRoom}
-            className="vintage-brass-plaque"
+            className="vintage-brass-plaque compact-plaque"
             style={{
               margin: 0,
               display: 'inline-flex',
               alignItems: 'center',
               justifyContent: 'center',
-              gap: '0.35rem',
-              padding: '0.45rem 0.75rem',
-              fontSize: '0.85rem',
+              gap: '0.3rem',
+              padding: '0.4rem 0.55rem',
+              fontSize: '0.82rem',
               flexShrink: 0
             }}
             title="Salir de la sala y volver al inicio"
           >
-            <Home size={16} />
+            <Home size={15} />
             <span className="mobile-hidden">Inicio</span>
           </button>
 
-          <div style={{ 
-            width: '46px', 
-            height: '46px', 
-            borderRadius: '50%', 
-            border: '2px solid var(--gold-primary)',
-            boxShadow: '0 3px 6px rgba(0,0,0,0.3)',
-            overflow: 'hidden',
-            display: 'flex', 
-            alignItems: 'center', 
-            justifyContent: 'center', 
-            fontSize: '1.8rem',
-            background: 'radial-gradient(circle at 35% 30%, #7E252D 0%, var(--burgundy-primary) 100%)',
-            color: '#fff',
-            flexShrink: 0
-          }}>
+          <div className="player-header-avatar">
             {playerData?.isCustomAvatar ? (
               <img src={playerData.avatar} alt="Perfil" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
             ) : (
@@ -1290,61 +1277,53 @@ const PlayerPanel = () => {
             )}
           </div>
 
-          <div style={{ minWidth: 0, flex: 1 }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', flexWrap: 'wrap' }}>
+          <div style={{ minWidth: 0, flex: '1 1 0%' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', flexWrap: 'wrap' }}>
               <h2 style={{ 
                 fontFamily: 'var(--font-serif)', 
-                fontSize: 'clamp(1.1rem, 3.2vw, 1.35rem)', 
+                fontSize: 'clamp(1rem, 3.2vw, 1.35rem)', 
                 margin: 0, 
                 fontWeight: '900',
                 color: 'var(--text-vintage-dark)',
-                lineHeight: 1.2
+                lineHeight: 1.15,
+                overflowWrap: 'anywhere'
               }}>
                 {name}
               </h2>
-              <span className="vintage-brass-plaque" style={{ 
-                padding: '0.12rem 0.55rem', 
-                fontSize: '0.72rem', 
-                margin: 0,
-                lineHeight: 1.3,
+              <span className="vintage-brass-plaque compact-plaque" style={{ 
+                lineHeight: 1.25,
                 whiteSpace: 'nowrap'
               }}>
                 Sala {gameId}
               </span>
             </div>
-            <div style={{ 
-              fontSize: '0.78rem', 
-              display: 'flex', 
-              gap: '0.35rem', 
-              alignItems: 'center', 
-              flexWrap: 'wrap',
-              marginTop: '0.2rem',
-              color: 'var(--text-vintage-muted)'
-            }}>
-              <span style={{ 
-                color: gameState.status === 'playing' ? '#15803D' : gameState.status === 'waiting' ? 'var(--burgundy-primary)' : 'var(--gold-dark)',
-                fontWeight: '700',
-                fontFamily: 'var(--font-serif)'
-              }}>
-                Ronda {currentRound} • {gameState.status === 'playing' ? 'En Curso' : gameState.status === 'waiting' ? 'Esperando sorteo' : 'Finalizada'}
-              </span>
-              <span style={{ 
-                color: '#15803D',
-                fontWeight: '700',
-                fontFamily: 'var(--font-serif)'
-              }}>
-                • 👥 {allPlayers.filter(p => p.isOnline !== false && (!p.lastSeen || Date.now() - p.lastSeen <= 40000)).length} conectados
-              </span>
-            </div>
           </div>
+        </div>
+
+        {/* ESTADO DE RONDA Y CONECTADOS (Ancho completo en móvil, debajo de perfil en PC) */}
+        <div className="player-header-status">
+          <span style={{ 
+            color: gameState.status === 'playing' ? '#15803D' : gameState.status === 'waiting' ? 'var(--burgundy-primary)' : 'var(--gold-dark)',
+            fontWeight: '700',
+            fontFamily: 'var(--font-serif)'
+          }}>
+            Ronda {currentRound} • {gameState.status === 'playing' ? 'En Curso' : gameState.status === 'waiting' ? 'Esperando sorteo' : 'Finalizada'}
+          </span>
+          <span style={{ 
+            color: '#15803D',
+            fontWeight: '700',
+            fontFamily: 'var(--font-serif)'
+          }}>
+            • 👥 {allPlayers.filter(p => p.isOnline !== false && (!p.lastSeen || Date.now() - p.lastSeen <= 40000)).length} conectados
+          </span>
         </div>
 
         {/* ÁREA DE TROFEO / META DEL TORNEO O MODO OBSERVADOR */}
         <div className="player-header-trophy">
           {isSpectator ? (
             <div style={{ textAlign: 'right' }}>
-              <span className="vintage-brass-plaque" style={{ display: 'inline-flex', alignItems: 'center', gap: '0.3rem', padding: '0.3rem 0.65rem', fontSize: '0.78rem', margin: 0 }}>
-                <Eye size={14} /> Observador
+              <span className="vintage-brass-plaque compact-plaque" style={{ display: 'inline-flex', alignItems: 'center', gap: '0.28rem', fontSize: '0.75rem', margin: 0 }}>
+                <Eye size={13} /> Observador
               </span>
               <div style={{ fontSize: '0.68rem', color: '#15803D', fontWeight: 'bold', marginTop: '2px' }}>
                 ● En Vivo
@@ -2365,110 +2344,91 @@ const PlayerPanel = () => {
       />
 
       {/* MODAL DE BINGO INVÁLIDO CON TEMÁTICA VINTAGE CLÁSICA */}
-      {invalidBingoModal.show && (
+      <ModalPortal
+        isOpen={invalidBingoModal.show}
+        onClose={() => setInvalidBingoModal({ show: false, message: '', title: '' })}
+        maxWidth="460px"
+        zIndex={2600}
+        showFiligree={true}
+        showCloseButton={false}
+        cardStyle={{
+          padding: '2.25rem 1.75rem',
+          textAlign: 'center',
+          boxShadow: '0 25px 60px rgba(0, 0, 0, 0.9), inset 0 0 35px rgba(120, 80, 40, 0.25)'
+        }}
+      >
+        {/* Sello / Escudo de Aviso Vintage */}
         <div style={{
-          position: 'fixed',
-          top: 0,
-          left: 0,
-          right: 0,
-          bottom: 0,
-          backgroundColor: 'rgba(20, 8, 4, 0.82)',
-          backdropFilter: 'blur(7px)',
-          zIndex: 1200,
+          width: '74px',
+          height: '74px',
+          borderRadius: '50%',
+          margin: '0 auto 1.25rem',
+          background: 'radial-gradient(circle at 35% 30%, #8C222C 0%, #5C1D24 70%, #3B1015 100%)',
+          border: '3px solid var(--gold-primary)',
+          boxShadow: '0 8px 20px rgba(0,0,0,0.6), inset 0 2px 5px rgba(255,255,255,0.4)',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
-          padding: '1.25rem'
+          fontSize: '2.4rem'
         }}>
-          <div 
-            className="vintage-parchment-card animate-pop" 
-            style={{ 
-              maxWidth: '460px', 
-              width: '100%', 
-              padding: '2.25rem 1.75rem',
-              position: 'relative',
-              boxShadow: '0 25px 60px rgba(0, 0, 0, 0.9), inset 0 0 35px rgba(120, 80, 40, 0.25)'
-            }}
-          >
-            <FiligreeCorner position="top-left" />
-            <FiligreeCorner position="top-right" />
-            <FiligreeCorner position="bottom-left" />
-            <FiligreeCorner position="bottom-right" />
-
-            {/* Sello / Escudo de Aviso Vintage */}
-            <div style={{
-              width: '74px',
-              height: '74px',
-              borderRadius: '50%',
-              margin: '0 auto 1.25rem',
-              background: 'radial-gradient(circle at 35% 30%, #8C222C 0%, #5C1D24 70%, #3B1015 100%)',
-              border: '3px solid var(--gold-primary)',
-              boxShadow: '0 8px 20px rgba(0,0,0,0.6), inset 0 2px 5px rgba(255,255,255,0.4)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              fontSize: '2.4rem'
-            }}>
-              ⚖️
-            </div>
-
-            {/* Título de Alerta Clásica */}
-            <h3 style={{
-              fontFamily: 'var(--font-serif)',
-              fontSize: '1.75rem',
-              fontWeight: '900',
-              color: 'var(--burgundy-primary)',
-              margin: '0 0 0.5rem',
-              letterSpacing: '1px',
-              textShadow: '0 1px 2px rgba(255,255,255,0.8)'
-            }}>
-              {invalidBingoModal.title}
-            </h3>
-
-            <div style={{
-              display: 'inline-block',
-              padding: '2px 12px',
-              borderRadius: '999px',
-              backgroundColor: '#FDE8E8',
-              color: '#9B1C1C',
-              fontFamily: 'var(--font-serif)',
-              fontSize: '0.8rem',
-              fontWeight: 'bold',
-              border: '1px solid #F8B4B4',
-              marginBottom: '1rem'
-            }}>
-              Revisión del Árbitro
-            </div>
-
-            {/* Mensaje descriptivo */}
-            <p style={{
-              fontSize: '1rem',
-              color: 'var(--text-vintage-dark)',
-              lineHeight: 1.5,
-              marginBottom: '1.5rem',
-              padding: '0 0.5rem'
-            }}>
-              {invalidBingoModal.message}
-            </p>
-
-            <button
-              type="button"
-              className="btn-vintage-burgundy"
-              onClick={() => setInvalidBingoModal({ show: false, message: '', title: '' })}
-              style={{
-                width: '100%',
-                maxWidth: '260px',
-                margin: '0 auto',
-                padding: '0.75rem 1.5rem',
-                fontSize: '1.05rem',
-                cursor: 'pointer'
-              }}
-            >
-              Entendido, Continuar
-            </button>
-          </div>
+          ⚖️
         </div>
-      )}
+
+        {/* Título de Alerta Clásica */}
+        <h3 style={{
+          fontFamily: 'var(--font-serif)',
+          fontSize: '1.75rem',
+          fontWeight: '900',
+          color: 'var(--burgundy-primary)',
+          margin: '0 0 0.5rem',
+          letterSpacing: '1px',
+          textShadow: '0 1px 2px rgba(255,255,255,0.8)'
+        }}>
+          {invalidBingoModal.title}
+        </h3>
+
+        <div style={{
+          display: 'inline-block',
+          padding: '2px 12px',
+          borderRadius: '999px',
+          backgroundColor: '#FDE8E8',
+          color: '#9B1C1C',
+          fontFamily: 'var(--font-serif)',
+          fontSize: '0.8rem',
+          fontWeight: 'bold',
+          border: '1px solid #F8B4B4',
+          margin: '0 auto 1rem'
+        }}>
+          Revisión del Árbitro
+        </div>
+
+        {/* Mensaje descriptivo */}
+        <p style={{
+          fontSize: '1rem',
+          color: 'var(--text-vintage-dark)',
+          lineHeight: 1.5,
+          marginBottom: '1.5rem',
+          padding: '0 0.5rem'
+        }}>
+          {invalidBingoModal.message}
+        </p>
+
+        <button
+          type="button"
+          className="btn-vintage-burgundy"
+          onClick={() => setInvalidBingoModal({ show: false, message: '', title: '' })}
+          style={{
+            width: '100%',
+            maxWidth: '260px',
+            margin: '0 auto',
+            padding: '0.75rem 1.5rem',
+            fontSize: '1.05rem',
+            cursor: 'pointer'
+          }}
+        >
+          Entendido, Continuar
+        </button>
+      </ModalPortal>
     </div>
     </div>
   );

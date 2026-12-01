@@ -1,6 +1,6 @@
-import React from 'react';
-import { X, Flame, Trophy, Sparkles, CheckCircle2 } from 'lucide-react';
+import { Flame } from 'lucide-react';
 import { calculateCardProgress, getPattern } from '../utils/bingo';
+import ModalPortal from './ModalPortal';
 
 const BingoRaceModal = ({
   isOpen,
@@ -30,76 +30,31 @@ const BingoRaceModal = ({
   const myPlayer = currentUserId ? activePlayers.find(p => p.id === currentUserId) : null;
 
   return (
-    <div
-      style={{
-        position: 'fixed',
-        top: 0,
-        left: 0,
-        right: 0,
-        bottom: 0,
-        backgroundColor: 'rgba(20, 10, 5, 0.78)',
-        backdropFilter: 'blur(5px)',
-        zIndex: 1050,
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        padding: '1rem'
-      }}
-      onClick={onClose}
+    <ModalPortal
+      isOpen={isOpen}
+      onClose={onClose}
+      maxWidth="540px"
+      closeTitle="Cerrar y volver al cartón"
+      cardStyle={{ padding: '1.5rem 1.35rem' }}
     >
-      <div
-        className="vintage-parchment-card animate-pop"
-        style={{
-          width: '100%',
-          maxWidth: '540px',
-          maxHeight: '90vh',
-          display: 'flex',
-          flexDirection: 'column',
-          padding: '1.75rem 1.5rem',
-          position: 'relative',
-          border: '3px solid var(--gold-primary)'
-        }}
-        onClick={(e) => e.stopPropagation()}
-      >
-        {/* Botón Cerrar */}
-        <button
-          onClick={onClose}
-          style={{
-            position: 'absolute',
-            top: '12px',
-            right: '12px',
-            background: 'none',
-            border: 'none',
-            cursor: 'pointer',
-            color: 'var(--text-vintage-dark)',
-            padding: '4px',
-            borderRadius: '50%',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center'
-          }}
-          title="Cerrar y volver al cartón"
-        >
-          <X size={22} />
-        </button>
-
         {/* Encabezado */}
-        <div style={{ textAlign: 'center', marginBottom: '1.25rem' }}>
-          <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', justifyContent: 'center' }}>
-            <Flame size={24} color="#E65100" />
+        <div style={{ textAlign: 'center', marginBottom: '1rem', padding: '0 1.85rem', flexShrink: 0 }}>
+          <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem', justifyContent: 'center', flexWrap: 'wrap' }}>
+            <Flame size={20} color="#E65100" />
             <h2 style={{
               fontFamily: 'var(--font-serif)',
-              fontSize: '1.6rem',
+              fontSize: 'clamp(1.15rem, 4vw, 1.55rem)',
               fontWeight: '900',
               margin: 0,
-              color: 'var(--text-vintage-dark)'
+              color: 'var(--text-vintage-dark)',
+              lineHeight: 1.2
             }}>
               Carrera hacia el Bingo
             </h2>
-            <Flame size={24} color="#E65100" />
+            <Flame size={20} color="#E65100" />
           </div>
           <p style={{
-            fontSize: '0.88rem',
+            fontSize: '0.84rem',
             color: 'var(--text-vintage-muted)',
             fontStyle: 'italic',
             margin: '0.25rem 0 0'
@@ -117,11 +72,14 @@ const BingoRaceModal = ({
               background: 'linear-gradient(180deg, #FAF4E5 0%, #EFE1C6 100%)',
               border: '2px solid var(--gold-primary)',
               borderRadius: '10px',
-              padding: '0.75rem 1rem',
-              marginBottom: '1rem',
+              padding: '0.65rem 0.85rem',
+              marginBottom: '0.85rem',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'space-between',
+              gap: '0.5rem',
+              flexWrap: 'wrap',
+              flexShrink: 0,
               boxShadow: '0 3px 8px rgba(0,0,0,0.12)'
             }}
           >
@@ -168,13 +126,14 @@ const BingoRaceModal = ({
         {/* Lista de Jugadores y Barras de Progreso */}
         <div
           style={{
-            flex: 1,
+            flex: '1 1 auto',
+            minHeight: 0,
             overflowY: 'auto',
+            WebkitOverflowScrolling: 'touch',
             display: 'flex',
             flexDirection: 'column',
-            gap: '0.75rem',
-            paddingRight: '4px',
-            maxHeight: '52vh'
+            gap: '0.65rem',
+            paddingRight: '4px'
           }}
         >
           {activePlayers.length === 0 ? (
@@ -196,7 +155,7 @@ const BingoRaceModal = ({
                     backgroundColor: isMe ? '#FFF9EE' : '#FFFDF9',
                     border: isMe ? '2px solid var(--gold-primary)' : '1.5px solid var(--gold-brass)',
                     borderRadius: '10px',
-                    padding: '0.75rem 0.9rem',
+                    padding: '0.7rem 0.85rem',
                     boxShadow: isMe ? '0 4px 10px rgba(197, 155, 39, 0.35)' : '0 2px 5px rgba(0,0,0,0.08)',
                     transition: 'transform 0.2s',
                     position: 'relative',
@@ -204,9 +163,9 @@ const BingoRaceModal = ({
                   }}
                 >
                   {/* Fila superior: Rango, Avatar, Nombre y Porcentaje */}
-                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '0.45rem' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.45rem', flexWrap: 'wrap', marginBottom: '0.45rem' }}>
                     
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.55rem' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', minWidth: 0, flex: '1 1 auto' }}>
                       {/* Medalla o número */}
                       <span style={{
                         fontFamily: 'var(--font-serif)',
@@ -363,18 +322,17 @@ const BingoRaceModal = ({
         </div>
 
         {/* Botón para volver al cartón */}
-        <div style={{ marginTop: '1.25rem', textAlign: 'center' }}>
+        <div style={{ marginTop: '1rem', textAlign: 'center', flexShrink: 0 }}>
           <button
             className="btn-vintage-burgundy"
             onClick={onClose}
-            style={{ width: '100%', padding: '0.75rem', fontSize: '1.05rem' }}
+            style={{ width: '100%', padding: '0.7rem', fontSize: '1rem' }}
           >
             Volver a mi Cartón
           </button>
         </div>
 
-      </div>
-    </div>
+    </ModalPortal>
   );
 };
 

@@ -1,27 +1,5 @@
-import React from 'react';
-import { X, LayoutGrid, CheckCircle2 } from 'lucide-react';
-
-const FiligreeCorner = ({ position }) => (
-  <svg 
-    className={`filigree-corner ${position}`} 
-    viewBox="0 0 60 60" 
-    fill="none" 
-    xmlns="http://www.w3.org/2000/svg"
-  >
-    <path 
-      d="M5 5 C 18 5, 32 10, 42 22 C 34 22, 28 28, 28 36 C 20 28, 14 18, 5 14 Z" 
-      fill="#C59B27" 
-      opacity="0.85" 
-    />
-    <path 
-      d="M5 5 L 5 45 C 8 36, 14 30, 20 22 C 28 14, 36 8, 48 5 Z" 
-      stroke="#8C6B23" 
-      strokeWidth="2" 
-      fill="none" 
-    />
-    <circle cx="16" cy="16" r="3.5" fill="#D4AF37" stroke="#573E11" strokeWidth="1" />
-  </svg>
-);
+import { LayoutGrid, CheckCircle2 } from 'lucide-react';
+import ModalPortal from './ModalPortal';
 
 const MasterBoardModal = ({
   isOpen,
@@ -45,71 +23,28 @@ const MasterBoardModal = ({
   }
 
   return (
-    <div
-      style={{
-        position: 'fixed',
-        top: 0,
-        left: 0,
-        right: 0,
-        bottom: 0,
-        backgroundColor: 'rgba(20, 10, 5, 0.82)',
-        backdropFilter: 'blur(6px)',
-        zIndex: 1100,
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        padding: '0.75rem',
-        boxSizing: 'border-box'
+    <ModalPortal
+      isOpen={isOpen}
+      onClose={onClose}
+      maxWidth="840px"
+      showFiligree={true}
+      closeTitle="Cerrar y volver a mi cartón"
+      cardStyle={{
+        padding: '1.5rem 1.25rem',
+        boxShadow: '0 20px 50px rgba(0,0,0,0.85), inset 0 0 30px rgba(120, 80, 40, 0.25)'
       }}
-      onClick={onClose}
     >
-      <div
-        className="vintage-parchment-card animate-pop"
-        style={{
-          width: '100%',
-          maxWidth: '840px',
-          maxHeight: '92vh',
-          display: 'flex',
-          flexDirection: 'column',
-          padding: '1.5rem 1.25rem',
-          position: 'relative',
-          border: '3px solid var(--gold-primary)',
-          boxShadow: '0 20px 50px rgba(0,0,0,0.85), inset 0 0 30px rgba(120, 80, 40, 0.25)',
-          overflowY: 'auto',
-          boxSizing: 'border-box'
-        }}
-        onClick={(e) => e.stopPropagation()}
-      >
-        <FiligreeCorner position="top-left" />
-        <FiligreeCorner position="top-right" />
-        <FiligreeCorner position="bottom-left" />
-        <FiligreeCorner position="bottom-right" />
-
-        {/* Botón Cerrar (Esquina superior derecha) */}
-        <button
-          onClick={onClose}
-          style={{
-            position: 'absolute',
-            top: '12px',
-            right: '12px',
-            background: 'none',
-            border: 'none',
-            cursor: 'pointer',
-            color: 'var(--text-vintage-dark)',
-            padding: '4px',
-            borderRadius: '50%',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            zIndex: 20
-          }}
-          title="Cerrar y volver a mi cartón"
-        >
-          <X size={24} />
-        </button>
+      <div style={{
+        display: 'flex',
+        flexDirection: 'column',
+        flex: '1 1 auto',
+        minHeight: 0,
+        overflowY: 'auto',
+        WebkitOverflowScrolling: 'touch'
+      }}>
 
         {/* Encabezado Principal */}
-        <div style={{ textAlign: 'center', marginBottom: '1rem', padding: '0 1.5rem' }}>
+        <div style={{ textAlign: 'center', marginBottom: '1rem', padding: '0 2rem' }}>
           <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem', justifyContent: 'center' }}>
             <LayoutGrid size={22} color="#8C222C" />
             <h2 style={{
@@ -401,7 +336,7 @@ const MasterBoardModal = ({
           </p>
         </div>
       </div>
-    </div>
+    </ModalPortal>
   );
 };
 
