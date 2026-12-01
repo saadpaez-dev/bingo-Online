@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { doc, setDoc, onSnapshot, collection, query, where, limit, updateDoc, serverTimestamp } from 'firebase/firestore';
+import { doc, getDoc, setDoc, onSnapshot, collection, query, where, limit, updateDoc, serverTimestamp } from 'firebase/firestore';
 import { db, loginAnonymously } from '../firebase';
 import { Play, Trophy, Coins, DollarSign, ChevronDown, ChevronUp, Eye, Crown, Radio, Shield, Power } from 'lucide-react';
 import { useSettings } from '../context/SettingsContext';
@@ -260,8 +260,25 @@ const Home = () => {
     }
   };
 
-  const generateGameId = () => {
-    return Math.random().toString(36).substring(2, 8).toUpperCase();
+  const generateUniqueGameId = async () => {
+    for (let attempt = 0; attempt < 25; attempt++) {
+      const candidate = String(Math.floor(1000 + Math.random() * 9000));
+      const snap = await getDoc(doc(db, 'games', candidate));
+      if (!snap.exists()) {
+        return candidate;
+      }
+    }
+
+    for (let attempt = 0; attempt < 15; attempt++) {
+      const candidate = String(Math.floor(1000 + Math.random() * 9000));
+      const snap = await getDoc(doc(db, 'games', candidate));
+      const existingStatus = snap.data()?.status;
+      if (!snap.exists() || existingStatus === 'closed' || existingStatus === 'archived') {
+        return candidate;
+      }
+    }
+
+    return String(Math.floor(1000 + Math.random() * 9000));
   };
 
   const handleCreateGame = async () => {
@@ -269,7 +286,7 @@ const Home = () => {
     setLoading(true);
     try {
       const user = await loginAnonymously();
-      const gameId = generateGameId();
+      const gameId = await generateUniqueGameId();
       
       await setDoc(doc(db, "games", gameId), {
         hostId: user.uid,
@@ -302,9 +319,10 @@ const Home = () => {
 
   const handleJoinGame = (e) => {
     e.preventDefault();
-    if (joinCode.trim().length > 0) {
+    const cleanedCode = joinCode.replace(/\D/g, '').slice(0, 4);
+    if (cleanedCode.length === 4) {
       playSound('pop');
-      navigate(`/play/${joinCode.trim().toUpperCase()}`);
+      navigate(`/play/${cleanedCode}`);
     }
   };
 
@@ -434,7 +452,7 @@ const Home = () => {
                 <div style={{ fontSize: '0.72rem', color: 'var(--text-vintage-muted)', textTransform: 'uppercase', fontWeight: 'bold' }}>
                   Tu Sala como Anfitrión
                 </div>
-                <div style={{ fontFamily: 'var(--font-mono)', fontSize: '1.25rem', fontWeight: '900', color: 'var(--burgundy-primary)', lineHeight: 1.1 }}>
+                <div style={{ fontFamily: 'var(--font-sans)', fontVariantNumeric: 'tabular-nums', fontSize: '1.25rem', fontWeight: '900', letterSpacing: '1px', color: 'var(--burgundy-primary)', lineHeight: 1.1 }}>
                   Sala {activeHostGame.id}
                 </div>
                 <div style={{ fontSize: '0.74rem', color: '#1B5E20', fontWeight: 'bold', display: 'flex', alignItems: 'center', gap: '0.35rem', flexWrap: 'wrap', marginTop: '0.15rem' }}>
@@ -506,7 +524,7 @@ const Home = () => {
                 <div style={{ fontSize: '0.72rem', color: '#166534', textTransform: 'uppercase', fontWeight: 'bold' }}>
                   Tu Cartón / Partida en Curso
                 </div>
-                <div style={{ fontFamily: 'var(--font-mono)', fontSize: '1.25rem', fontWeight: '900', color: '#14532D', lineHeight: 1.1 }}>
+                <div style={{ fontFamily: 'var(--font-sans)', fontVariantNumeric: 'tabular-nums', fontSize: '1.25rem', fontWeight: '900', letterSpacing: '1px', color: '#14532D', lineHeight: 1.1 }}>
                   Sala {activePlayerGame.id}
                 </div>
                 <div style={{ fontSize: '0.74rem', color: '#15803D', fontWeight: 'bold', display: 'flex', alignItems: 'center', gap: '0.35rem', flexWrap: 'wrap', marginTop: '0.15rem' }}>
@@ -859,11 +877,16 @@ const Home = () => {
                   <div className="vintage-slot-window">
                     <input 
                       type="text" 
+                      inputMode="numeric"
+                      pattern="[0-9]{4}"
+                      autoComplete="off"
                       className="vintage-slot-input" 
-                      placeholder="EJ: GG2LYX" 
+                      placeholder="EJ: 4829" 
                       value={joinCode}
-                      onChange={(e) => setJoinCode(e.target.value.toUpperCase())}
-                      maxLength={6}
+                      onChange={(e) => setJoinCode(e.target.value.replace(/\D/g, '').slice(0, 4))}
+                      minLength={4}
+                      maxLength={4}
+                      title="Ingresa el código numérico de 4 dígitos de la sala"
                       required
                     />
                   </div>
@@ -987,7 +1010,7 @@ const Home = () => {
                           {/* Información de la Sala */}
                           <div style={{ textAlign: 'left' }}>
                             <div style={{ display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
-                              <span style={{ fontFamily: 'var(--font-mono)', fontWeight: '900', fontSize: '1.05rem', color: 'var(--burgundy-primary)' }}>
+                              <span style={{ fontFamily: 'var(--font-sans)', fontVariantNumeric: 'tabular-nums', fontWeight: '900', fontSize: '1.05rem', letterSpacing: '0.5px', color: 'var(--burgundy-primary)' }}>
                                 Sala {room.id}
                               </span>
                               <span style={{

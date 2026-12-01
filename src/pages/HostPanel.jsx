@@ -668,11 +668,13 @@ const HostPanel = () => {
             Código de Sala
           </div>
           <div style={{ 
-            fontSize: '2.8rem', 
+            fontSize: '2.75rem', 
             fontWeight: '900', 
-            fontFamily: 'var(--font-mono)', 
+            fontFamily: 'var(--font-sans)', 
+            fontVariantNumeric: 'tabular-nums',
             color: 'var(--burgundy-primary)', 
-            letterSpacing: '6px', 
+            letterSpacing: '8px', 
+            paddingLeft: '8px',
             lineHeight: 1 
           }}>
             {gameId}

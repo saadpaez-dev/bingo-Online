@@ -683,7 +683,8 @@ const PlayerPanel = () => {
               padding: '0.45rem 1rem',
               marginBottom: '1rem',
               fontSize: '0.95rem',
-              fontFamily: 'var(--font-mono)',
+              fontFamily: 'var(--font-sans)',
+              fontVariantNumeric: 'tabular-nums',
               fontWeight: 'bold',
               color: 'var(--burgundy-primary)'
             }}>
