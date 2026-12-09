@@ -3,7 +3,7 @@ import { Check, Star } from 'lucide-react';
 import { isCellInPattern } from '../utils/bingo';
 
 // Billete de dólar estilo grabado vintage para partidas de pago
-const VintageDollarBill = () => (
+const VintageDollarBill = ({ disabled = false }) => (
   <svg 
     viewBox="0 0 60 32" 
     fill="none" 
@@ -12,8 +12,8 @@ const VintageDollarBill = () => (
       width: '84%', 
       maxWidth: '48px', 
       height: 'auto',
-      filter: 'drop-shadow(0 2px 4px rgba(0,0,0,0.45))',
-      animation: 'starPulse 2.5s infinite ease-in-out'
+      filter: disabled ? 'grayscale(0.85)' : 'drop-shadow(0 2px 4px rgba(0,0,0,0.45))',
+      animation: disabled ? 'none' : 'starPulse 2.5s infinite ease-in-out'
     }}
   >
     {/* Fondo del billete verde grabado con borde dorado */}
@@ -133,15 +133,22 @@ const BingoCard75 = ({ card, markedNumbers, toggleMark, calledNumbers, winningPa
           {row.map((cellValue, cIndex) => {
             const isFree = cellValue === 'FREE';
             const numVal = isFree ? 'FREE' : Number(cellValue);
-            const isMarked = markedNumbers.has(cellValue) || markedNumbers.has(numVal) || isFree;
-            const isCalled = (calledNumbers.includes(cellValue) || calledNumbers.includes(numVal)) && !isMarked;
             const inPattern = isCellInPattern(winningPattern, rIndex, cIndex);
-            const isPatternActive = showPatternGuide && winningPattern && winningPattern !== 'full';
+            const hasPatternRestriction = Boolean(winningPattern && winningPattern !== 'full');
+            const isDisabled = hasPatternRestriction && !inPattern;
+            const isPatternActive = hasPatternRestriction;
+            const isMarked = !isDisabled && (markedNumbers.has(cellValue) || markedNumbers.has(numVal) || isFree);
+            const isCalled = !isDisabled && (calledNumbers.includes(cellValue) || calledNumbers.includes(numVal)) && !isMarked;
             
             return (
               <div 
                 key={`${rIndex}-${cIndex}`} 
-                onClick={() => toggleMark(cellValue)}
+                onClick={() => {
+                  if (isDisabled || isFree) return;
+                  toggleMark(cellValue);
+                }}
+                aria-disabled={isDisabled}
+                title={isDisabled ? 'Casilla desactivada: no pertenece a la dinámica seleccionada' : undefined}
                 style={{
                   position: 'relative',
                   display: 'flex',
@@ -152,12 +159,17 @@ const BingoCard75 = ({ card, markedNumbers, toggleMark, calledNumbers, winningPa
                   fontFamily: 'var(--font-serif)',
                   fontWeight: '800',
                   fontSize: isFree ? 'clamp(0.65rem, 2vw, 0.75rem)' : 'clamp(1.1rem, 3.6vw, 1.45rem)',
-                  cursor: 'pointer',
+                  cursor: isDisabled ? 'not-allowed' : isFree ? 'default' : 'pointer',
                   transition: 'all 0.2s ease',
-                  opacity: (!isPatternActive || inPattern || isMarked || isCalled) ? 1 : 0.65,
+                  opacity: isDisabled ? 0.34 : 1,
+                  filter: isDisabled ? 'grayscale(0.8)' : 'none',
                   
-                  // Ficha sin marcar vs marcada (Sello de cera burdeos)
-                  background: isFree 
+                  // Ficha desactivada vs sin marcar vs marcada (Sello de cera burdeos)
+                  background: isDisabled
+                    ? (isFree
+                        ? 'linear-gradient(180deg, #CBB99B 0%, #B39E7C 100%)'
+                        : 'linear-gradient(180deg, #D9CEBA 0%, #C6B8A0 100%)')
+                    : isFree 
                     ? 'radial-gradient(circle at 35% 30%, #E6BE57 0%, #C59B27 60%, #8C6B23 100%)'
                     : isMarked 
                     ? 'radial-gradient(circle at 35% 30%, #7E252D 0%, #5C1D24 65%, #380C11 100%)' 
@@ -167,9 +179,15 @@ const BingoCard75 = ({ card, markedNumbers, toggleMark, calledNumbers, winningPa
                     ? 'radial-gradient(circle at 35% 35%, #FFFDF5 0%, #FDF4DE 65%, #F4E2BD 100%)'
                     : 'radial-gradient(circle at 35% 35%, #FFFFFF 0%, #F7EEDB 65%, #EADBBE 100%)',
                   
-                  color: (isMarked || isFree) ? 'var(--text-gold-emboss)' : '#2C1A0E',
+                  color: isDisabled
+                    ? (isFree ? '#4F3E28' : 'rgba(60, 42, 26, 0.58)')
+                    : (isMarked || isFree)
+                    ? 'var(--text-gold-emboss)'
+                    : '#2C1A0E',
                   
-                  border: isFree 
+                  border: isDisabled
+                    ? '1.5px dashed rgba(92, 62, 34, 0.38)'
+                    : isFree 
                     ? (paymentMode ? '2px solid #173E20' : '2px solid #573E11')
                     : isMarked 
                     ? '2.5px solid var(--gold-primary)' 
@@ -179,7 +197,9 @@ const BingoCard75 = ({ card, markedNumbers, toggleMark, calledNumbers, winningPa
                     ? '2.5px solid #D4AF37'
                     : '2px solid #C4B18F',
                   
-                  boxShadow: isFree 
+                  boxShadow: isDisabled
+                    ? 'inset 0 2px 5px rgba(0,0,0,0.18)'
+                    : isFree 
                     ? (paymentMode 
                         ? '0 4px 10px rgba(0,0,0,0.4), inset 0 2px 4px rgba(255,255,255,0.6)' 
                         : '0 4px 10px rgba(0,0,0,0.35), inset 0 2px 4px rgba(255,255,255,0.5)')
@@ -191,8 +211,8 @@ const BingoCard75 = ({ card, markedNumbers, toggleMark, calledNumbers, winningPa
                     ? '0 0 9px rgba(212, 175, 55, 0.5), inset 0 1px 1px rgba(255,255,255,0.8)'
                     : '0 3px 6px rgba(0,0,0,0.18), inset 0 1px 1px rgba(255,255,255,0.8)',
                   
-                  transform: isMarked ? 'scale(1.04)' : (inPattern && isPatternActive) ? 'scale(1.02)' : 'scale(1)',
-                  textShadow: (isMarked || isFree) ? '0 1px 2px rgba(0,0,0,0.8)' : '0 1px 0 rgba(255,255,255,0.6)'
+                  transform: isDisabled ? 'scale(0.97)' : isMarked ? 'scale(1.04)' : (inPattern && isPatternActive) ? 'scale(1.02)' : 'scale(1)',
+                  textShadow: isDisabled ? 'none' : (isMarked || isFree) ? '0 1px 2px rgba(0,0,0,0.8)' : '0 1px 0 rgba(255,255,255,0.6)'
                 }}
               >
                 {/* Casilla Central GRATIS (Modo Tradicional) o BILLETE DE DÓLAR (Modo Pago) */}
@@ -207,13 +227,13 @@ const BingoCard75 = ({ card, markedNumbers, toggleMark, calledNumbers, winningPa
                         width: '100%',
                         height: '100%'
                       }}
-                      title="Casilla comodín (Partida de Pago)"
+                      title={isDisabled ? 'Casilla desactivada: no pertenece a la dinámica seleccionada' : 'Casilla comodín (Partida de Pago)'}
                     >
-                      <VintageDollarBill />
+                      <VintageDollarBill disabled={isDisabled} />
                     </div>
                   ) : (
                     <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', lineHeight: '1.1' }}>
-                      <Star size={20} fill="#FFF1C5" color="#573E11" style={{ animation: 'starPulse 2s infinite' }} />
+                      <Star size={20} fill="#FFF1C5" color="#573E11" style={{ animation: isDisabled ? 'none' : 'starPulse 2s infinite' }} />
                       <span style={{ fontSize: '0.65rem', fontWeight: '900', letterSpacing: '1px', marginTop: '2px', color: '#3A2006' }}>GRATIS</span>
                     </div>
                   )

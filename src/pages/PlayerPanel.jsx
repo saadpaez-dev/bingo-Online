@@ -2,7 +2,7 @@ import React, { useState, useEffect, useCallback, useRef, useMemo } from 'react'
 import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
 import { doc, onSnapshot, setDoc, updateDoc, collection, addDoc, serverTimestamp, getDoc } from 'firebase/firestore';
 import { db, loginAnonymously } from '../firebase';
-import { generateCard75, generateCard90, validateBingo75, validateBingo90, calculateCardProgress, getPattern } from '../utils/bingo';
+import { generateCard75, generateCard90, validateBingo75, validateBingo90, calculateCardProgress, getPattern, getPatternRequiredNumbers } from '../utils/bingo';
 import BingoCard75 from '../components/BingoCard75';
 import BingoCard90 from '../components/BingoCard90';
 import PatternBadge from '../components/PatternBadge';
@@ -546,6 +546,15 @@ const PlayerPanel = () => {
 
   const toggleMark = (num) => {
     if (num === 'FREE' || num === null) return;
+
+    const activePattern = gameState?.winningPattern || 'full';
+    let requiredSet = null;
+    if (gameState?.mode === 75 && activePattern !== 'full' && playerData?.card) {
+      requiredSet = new Set(getPatternRequiredNumbers(playerData.card, activePattern).map(Number));
+      if (!requiredSet.has(Number(num))) {
+        return;
+      }
+    }
     
     playSound('draw');
     const numericVal = typeof num === 'string' && !isNaN(Number(num)) ? Number(num) : num;
@@ -561,7 +570,10 @@ const PlayerPanel = () => {
       } else {
         newSet.add(numericVal);
       }
-      const nextList = Array.from(newSet).map(n => Number(n)).filter(n => !isNaN(n));
+      let nextList = Array.from(newSet).map(n => Number(n)).filter(n => !isNaN(n));
+      if (requiredSet) {
+        nextList = nextList.filter(n => requiredSet.has(n));
+      }
 
       // Guardar de inmediato con los datos reales calculados
       if (userId && gameId) {
@@ -1721,7 +1733,7 @@ const PlayerPanel = () => {
                         />
                       </div>
                       {gameState.mode === 75 
-                        ? <BingoCard75 card={observedPlayer.card} markedNumbers={new Set(observedPlayer.markedNumbers || [])} toggleMark={() => {}} calledNumbers={called} winningPattern={gameState.winningPattern || 'full'} showPatternGuide={gameState.status === 'waiting'} paymentMode={gameState.paymentMode} />
+                        ? <BingoCard75 card={observedPlayer.card} markedNumbers={new Set(observedPlayer.markedNumbers || [])} toggleMark={() => {}} calledNumbers={called} winningPattern={gameState.winningPattern || 'full'} showPatternGuide={gameState.status === 'waiting' || (gameState.winningPattern && gameState.winningPattern !== 'full')} paymentMode={gameState.paymentMode} />
                         : <BingoCard90 grid={observedPlayer.card} markedNumbers={new Set(observedPlayer.markedNumbers || [])} toggleMark={() => {}} calledNumbers={called} />}
 
                       {/* Overlay de Proyección de la Ruleta y Zoom de la Biela sobre el Cartón */}
@@ -1878,7 +1890,7 @@ const PlayerPanel = () => {
                     )}
                   </div>
                   {gameState.mode === 75 
-                    ? <BingoCard75 card={playerData.card} markedNumbers={markedNumbers} toggleMark={toggleMark} calledNumbers={called} winningPattern={gameState.winningPattern || 'full'} showPatternGuide={gameState.status === 'waiting'} paymentMode={gameState.paymentMode} />
+                    ? <BingoCard75 card={playerData.card} markedNumbers={markedNumbers} toggleMark={toggleMark} calledNumbers={called} winningPattern={gameState.winningPattern || 'full'} showPatternGuide={gameState.status === 'waiting' || (gameState.winningPattern && gameState.winningPattern !== 'full')} paymentMode={gameState.paymentMode} />
                     : <BingoCard90 grid={playerData.card} markedNumbers={markedNumbers} toggleMark={toggleMark} calledNumbers={called} />}
 
                   {/* Overlay de Proyección de la Ruleta y Zoom de la Biela sobre el Cartón */}
