@@ -11,6 +11,8 @@ import BingoRaceHostWidget from '../components/BingoRaceHostWidget';
 import VintageRoulette from '../components/VintageRoulette';
 import VintageCage from '../components/VintageCage';
 import PatternBadge from '../components/PatternBadge';
+import WinnerCardModal from '../components/WinnerCardModal';
+import { useWinnerModalState } from '../hooks/useWinnerModalState';
 import { BINGO_PATTERNS } from '../utils/bingo';
 import bgTable from '../assets/bg-table.jpg';
 
@@ -32,6 +34,7 @@ const HostPanel = () => {
   const [departedNotification, setDepartedNotification] = useState(null);
   const [copiedLink, setCopiedLink] = useState(false);
   const { playSound } = useSettings();
+  const { showWinnerModal, setShowWinnerModal, winnerPlayers } = useWinnerModalState(players, gameState);
 
   const prevPlayersOnlineRef = useRef({});
 
@@ -136,6 +139,7 @@ const HostPanel = () => {
     await updateDoc(doc(db, 'games', gameId), {
       status: 'finished',
       winners: winners.map(w => w.name),
+      winnerIds: winners.map(w => w.id),
       activeSpin: null
     });
 
@@ -167,6 +171,7 @@ const HostPanel = () => {
       status: 'waiting', 
       calledNumbers: [], 
       winners: [],
+      winnerIds: [],
       currentRound: currentRound + 1
     });
 
@@ -189,6 +194,7 @@ const HostPanel = () => {
       status: 'waiting', 
       calledNumbers: [], 
       winners: [],
+      winnerIds: [],
       currentRound: 1,
       tournamentWinner: null,
       isTournamentOver: false
@@ -1450,9 +1456,24 @@ const HostPanel = () => {
                   <p className="vintage-subtitle" style={{ fontSize: '1.1rem', marginBottom: '1.5rem' }}>
                     Alcanzó la meta de {targetWins} victorias acumuladas en el torneo.
                   </p>
-                  <button className="btn-vintage-burgundy" onClick={resetEntireTournament} style={{ maxWidth: '320px' }}>
-                    Iniciar Nuevo Torneo
-                  </button>
+                  <div style={{ display: 'flex', gap: '0.75rem', justifyContent: 'center', flexWrap: 'wrap' }}>
+                    {winnerPlayers.length > 0 && (
+                      <button
+                        type="button"
+                        className="vintage-brass-plaque"
+                        onClick={() => {
+                          playSound('pop');
+                          setShowWinnerModal(true);
+                        }}
+                        style={{ padding: '0.75rem 1.35rem', fontSize: '0.95rem', margin: 0 }}
+                      >
+                        <Eye size={17} /> Ver Tarjetón Ganador
+                      </button>
+                    )}
+                    <button className="btn-vintage-burgundy" onClick={resetEntireTournament} style={{ maxWidth: '320px' }}>
+                      Iniciar Nuevo Torneo
+                    </button>
+                  </div>
                 </div>
               ) : (
                 /* Ganador de la Ronda Actual */
@@ -1474,6 +1495,19 @@ const HostPanel = () => {
                   )}
 
                   <div style={{ display: 'flex', gap: '0.75rem', justifyContent: 'center', flexWrap: 'wrap' }}>
+                    {winnerPlayers.length > 0 && (
+                      <button
+                        type="button"
+                        className="vintage-brass-plaque"
+                        onClick={() => {
+                          playSound('pop');
+                          setShowWinnerModal(true);
+                        }}
+                        style={{ padding: '0.75rem 1.35rem', fontSize: '0.95rem', margin: 0 }}
+                      >
+                        <Eye size={17} /> Ver Tarjetón Ganador
+                      </button>
+                    )}
                     <button className="btn-vintage-burgundy" onClick={nextRound} style={{ maxWidth: '280px' }}>
                       <Play size={18} /> Iniciar Ronda {currentRound + 1}
                     </button>
@@ -2007,6 +2041,21 @@ const HostPanel = () => {
           </div>
         </div>
       )}
+
+      {/* Modal del Tarjetón Ganador al concluir la ronda o torneo */}
+      <WinnerCardModal
+        isOpen={showWinnerModal}
+        onClose={() => setShowWinnerModal(false)}
+        winners={winnerPlayers}
+        calledNumbers={called}
+        mode={gameState.mode}
+        winningPattern={gameState.winningPattern || 'full'}
+        paymentMode={paymentMode}
+        currentRound={currentRound}
+        isTournamentOver={!!gameState.isTournamentOver}
+        tournamentWinner={gameState.tournamentWinner}
+        targetWins={targetWins}
+      />
 
       {/* Chat Familiar para el Anfitrión */}
       <ChatBox

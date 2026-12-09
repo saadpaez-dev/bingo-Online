@@ -285,3 +285,33 @@ export const calculateCardProgress = (card, mode, calledNumbers = [], patternId 
   }
 };
 
+// Resolver la lista ordenada de jugadores ganadores (con su cartón actual) a partir del estado de la sala
+export const resolveWinnerPlayers = (players = [], gameState = null) => {
+  if (!gameState || gameState.status !== 'finished' || !Array.isArray(players)) return [];
+
+  const winnerIds = Array.isArray(gameState.winnerIds) ? gameState.winnerIds : [];
+  const winnerNames = Array.isArray(gameState.winners) ? gameState.winners : [];
+
+  if (winnerIds.length > 0) {
+    const byId = winnerIds
+      .map(id => players.find(p => p.id === id))
+      .filter(p => p && p.card);
+    if (byId.length > 0) return byId;
+  }
+
+  if (winnerNames.length > 0) {
+    const seen = new Set();
+    const byName = [];
+    for (const name of winnerNames) {
+      const match = players.find(p => p.name === name && p.card && !seen.has(p.id));
+      if (match) {
+        seen.add(match.id);
+        byName.push(match);
+      }
+    }
+    return byName;
+  }
+
+  return [];
+};
+

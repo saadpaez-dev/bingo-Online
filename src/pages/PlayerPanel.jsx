@@ -12,6 +12,8 @@ import BingoRaceModal from '../components/BingoRaceModal';
 import BingoRaceHostWidget from '../components/BingoRaceHostWidget';
 import MasterBoardModal from '../components/MasterBoardModal';
 import ModalPortal from '../components/ModalPortal';
+import WinnerCardModal from '../components/WinnerCardModal';
+import { useWinnerModalState } from '../hooks/useWinnerModalState';
 import { Trophy, RefreshCw, Image as ImageIcon, Lock, CheckCircle, Clock, ShieldCheck, CreditCard, Eye, EyeOff, Flame, ChevronLeft, ChevronRight, Home, MessageCircle, LayoutGrid } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import { useSettings } from '../context/SettingsContext';
@@ -86,6 +88,7 @@ const PlayerPanel = () => {
   const winAnimationPlayedRef = useRef(false);
   const prevApprovedRef = useRef(false);
   const [isChatOpen, setIsChatOpen] = useState(false);
+  const { showWinnerModal, setShowWinnerModal, winnerPlayers } = useWinnerModalState(allPlayers, gameState);
   const [showDrawAnimation, setShowDrawAnimation] = useState(() => {
     const saved = localStorage.getItem('bingo_show_draw_animation');
     return saved !== null ? saved === 'true' : true;
@@ -1463,6 +1466,68 @@ const PlayerPanel = () => {
         
         {/* COLUMNA IZQUIERDA: TAPETE DE JUEGO (CARTÓN Y ACCIONES) */}
         <div className="player-card-col">
+
+          {/* Aviso destacado arriba en móvil y PC cuando hay ganador en la ronda */}
+          {gameState.status === 'finished' && winnerPlayers.length > 0 && (
+            <div
+              className="animate-pop"
+              style={{
+                width: '100%',
+                maxWidth: '520px',
+                margin: '0 auto 0.85rem auto',
+                padding: '0.75rem 1rem',
+                borderRadius: '12px',
+                background: 'linear-gradient(180deg, #FAF4E5 0%, #EFE1C6 100%)',
+                border: '2.5px solid var(--gold-primary)',
+                boxShadow: '0 6px 18px rgba(0, 0, 0, 0.45)',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                gap: '0.65rem',
+                flexWrap: 'wrap'
+              }}
+            >
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', minWidth: 0 }}>
+                <span style={{ fontSize: '1.45rem' }}>{gameState.isTournamentOver ? '👑' : '🏆'}</span>
+                <div style={{ minWidth: 0 }}>
+                  <div style={{
+                    fontFamily: 'var(--font-serif)',
+                    fontWeight: '900',
+                    fontSize: '0.92rem',
+                    color: 'var(--burgundy-primary)',
+                    lineHeight: 1.2
+                  }}>
+                    {gameState.isTournamentOver
+                      ? `¡Campeón: ${gameState.tournamentWinner || winnerPlayers.map(w => w.name).join(', ')}!`
+                      : `¡Ganador Ronda ${currentRound}: ${winnerPlayers.map(w => w.name).join(', ')}!`}
+                  </div>
+                  <div style={{ fontSize: '0.74rem', color: 'var(--text-vintage-muted)' }}>
+                    Revisa las balotas ganadoras de la ronda
+                  </div>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                className="btn-vintage-burgundy"
+                onClick={() => {
+                  playSound('pop');
+                  setShowWinnerModal(true);
+                }}
+                style={{
+                  width: 'auto',
+                  padding: '0.45rem 0.9rem',
+                  fontSize: '0.82rem',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '0.35rem',
+                  whiteSpace: 'nowrap'
+                }}
+              >
+                <Eye size={14} /> Ver Tarjetón Ganador
+              </button>
+            </div>
+          )}
           
           {/* Notificación de Turno de Ruleta Concedido al Jugador */}
           {isMyTurnToSpin && (
@@ -1737,7 +1802,7 @@ const PlayerPanel = () => {
                         : <BingoCard90 grid={observedPlayer.card} markedNumbers={new Set(observedPlayer.markedNumbers || [])} toggleMark={() => {}} calledNumbers={called} />}
 
                       {/* Overlay de Proyección de la Ruleta y Zoom de la Biela sobre el Cartón */}
-                      {showRouletteProjection && (
+                      {showRouletteProjection && gameState.status !== 'finished' && (
                         <div 
                           className="animate-pop"
                           style={{
@@ -1894,7 +1959,7 @@ const PlayerPanel = () => {
                     : <BingoCard90 grid={playerData.card} markedNumbers={markedNumbers} toggleMark={toggleMark} calledNumbers={called} />}
 
                   {/* Overlay de Proyección de la Ruleta y Zoom de la Biela sobre el Cartón */}
-                  {showRouletteProjection && (
+                  {showRouletteProjection && gameState.status !== 'finished' && (
                     <div 
                       className="animate-pop"
                       style={{
@@ -2293,9 +2358,11 @@ const PlayerPanel = () => {
               border: '3px solid var(--gold-primary)',
               background: 'radial-gradient(ellipse at center, #FAF4E5 0%, #EFE1C6 100%)'
             }}>
-              <div style={{ fontSize: '3rem', marginBottom: '0.5rem' }}>🏆🎉</div>
+              <div style={{ fontSize: '3rem', marginBottom: '0.5rem' }}>
+                {gameState.isTournamentOver ? '👑🏆' : '🏆🎉'}
+              </div>
               <h3 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.5rem', fontWeight: '900', color: 'var(--burgundy-primary)', margin: '0 0 0.4rem' }}>
-                ¡Ronda {currentRound} Finalizada!
+                {gameState.isTournamentOver ? '¡Gran Campeón del Torneo!' : `¡Ronda ${currentRound} Finalizada!`}
               </h3>
               {gameState.winners && gameState.winners.length > 0 ? (
                 <div style={{ fontSize: '1.25rem', fontWeight: 'bold', color: '#2C1A0E', margin: '0.5rem 0' }}>
@@ -2303,6 +2370,27 @@ const PlayerPanel = () => {
                 </div>
               ) : (
                 <p style={{ fontSize: '0.9rem', color: 'var(--text-vintage-muted)' }}>Ronda concluida.</p>
+              )}
+              {winnerPlayers.length > 0 && (
+                <button
+                  type="button"
+                  className="btn-vintage-burgundy"
+                  onClick={() => {
+                    playSound('pop');
+                    setShowWinnerModal(true);
+                  }}
+                  style={{
+                    width: 'auto',
+                    margin: '0.75rem auto',
+                    padding: '0.55rem 1.25rem',
+                    fontSize: '0.9rem',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '0.4rem'
+                  }}
+                >
+                  <Eye size={16} /> Ver Tarjetón Ganador
+                </button>
               )}
               <p style={{ fontSize: '0.85rem', color: 'var(--text-vintage-muted)', fontStyle: 'italic', margin: 0 }}>
                 El anfitrión iniciará la siguiente ronda pronto...
@@ -2354,6 +2442,22 @@ const PlayerPanel = () => {
         onClose={() => setShowMasterBoardModal(false)}
         calledNumbers={called}
         mode={gameState.mode}
+      />
+
+      {/* Modal Celebratorio con el Tarjetón Ganador de la Ronda / Torneo */}
+      <WinnerCardModal
+        isOpen={showWinnerModal && hasJoined && isApproved}
+        onClose={() => setShowWinnerModal(false)}
+        winners={winnerPlayers}
+        calledNumbers={called}
+        mode={gameState.mode}
+        winningPattern={gameState.winningPattern || 'full'}
+        paymentMode={gameState.paymentMode}
+        currentRound={currentRound}
+        isTournamentOver={!!gameState.isTournamentOver}
+        tournamentWinner={gameState.tournamentWinner}
+        targetWins={targetWins}
+        currentUserId={userId}
       />
 
       {/* MODAL DE BINGO INVÁLIDO CON TEMÁTICA VINTAGE CLÁSICA */}
